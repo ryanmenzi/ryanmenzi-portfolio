@@ -1034,9 +1034,21 @@
   opacity: 1;
 }
 
-/* Hide the static fallback cursor now that we have an animated DOM cursor */
-.project-card, .next-project-card {
-  cursor: none !important;
+/* Hide the static fallback cursor only on fine hover pointers */
+@media (hover: hover) and (pointer: fine) {
+  .project-card, .next-project-card {
+    cursor: none !important;
+  }
+}
+
+/* Never show the custom hover cursor on touch / mobile devices */
+@media (hover: none), (pointer: coarse) {
+  .custom-cursor,
+  .custom-cursor.active {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
 }
 
 /* Scroll to Top Button */
