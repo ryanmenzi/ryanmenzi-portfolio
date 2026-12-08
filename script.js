@@ -81,8 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }, {
-            threshold: 0.15,
-            rootMargin: "0px 0px -50px 0px"
+            threshold: 0.01,
+            rootMargin: "0px 0px 250px 0px"
         });
 
         gridItems.forEach((item) => {
@@ -221,60 +221,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 
             }, 700); // Wait 700ms on each word
         }, 2100);
-    }
-
-    // --- Custom Animated Cursor (desktop mouse pointers only) ---
-    const supportsHoverCursor = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (supportsHoverCursor) {
-        const customCursor = document.createElement('div');
-        customCursor.classList.add('custom-cursor');
-        customCursor.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#111111" /><path d="M10 16h10M16 12l4 4-4 4" fill="none" stroke="#F8F6F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cursor-arrow" /></svg>';
-        document.body.appendChild(customCursor);
-
-        let mouseX = -100;
-        let mouseY = -100;
-        let cursorX = -100;
-        let cursorY = -100;
-        let lastTouchTime = 0;
-
-        document.addEventListener('touchstart', () => {
-            lastTouchTime = Date.now();
-            customCursor.classList.remove('active');
-        }, { passive: true });
-
-        document.addEventListener('pointerdown', (e) => {
-            if (e.pointerType && e.pointerType !== 'mouse') {
-                lastTouchTime = Date.now();
-                customCursor.classList.remove('active');
-            }
-        }, { passive: true });
-
-        document.addEventListener('pointermove', (e) => {
-            if (e.pointerType && e.pointerType !== 'mouse') return;
-            if (Date.now() - lastTouchTime < 700) return;
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-        });
-
-        const projectCards = document.querySelectorAll('.project-card, .next-project-card');
-        projectCards.forEach(card => {
-            card.addEventListener('pointerenter', (e) => {
-                if (e.pointerType && e.pointerType !== 'mouse') return;
-                if (Date.now() - lastTouchTime < 700) return;
-                customCursor.classList.add('active');
-            });
-            card.addEventListener('pointerleave', () => {
-                customCursor.classList.remove('active');
-            });
-        });
-
-        function renderCursor() {
-            cursorX += (mouseX - cursorX) * 0.5;
-            cursorY += (mouseY - cursorY) * 0.5;
-            customCursor.style.transform = 'translate3d(' + (cursorX - 16) + 'px, ' + (cursorY - 16) + 'px, 0)';
-            requestAnimationFrame(renderCursor);
-        }
-        requestAnimationFrame(renderCursor);
     }
 
     // --- Scroll to Top Button ---

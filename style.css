@@ -457,6 +457,52 @@
     background: transparent;
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    .project-card .project-image-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.38);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .project-card .project-image-wrapper::after {
+      content: "View Case Study";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, calc(-50% + 6px));
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #111111;
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      z-index: 3;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .project-card:hover .project-image-wrapper::before,
+    .project-card:focus-visible .project-image-wrapper::before {
+      opacity: 1;
+    }
+
+    .project-card:hover .project-image-wrapper::after,
+    .project-card:focus-visible .project-image-wrapper::after {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+  }
+
   @keyframes clipReveal {
     0% {
       clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0% 100%);
@@ -1034,11 +1080,8 @@
   opacity: 1;
 }
 
-/* Hide the static fallback cursor only on fine hover pointers */
-@media (hover: hover) and (pointer: fine) {
-  .project-card, .next-project-card {
-    cursor: none !important;
-  }
+.project-card, .next-project-card {
+  cursor: pointer;
 }
 
 /* Never show the custom hover cursor on touch / mobile devices */
