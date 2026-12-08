@@ -136,6 +136,117 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Interactive Booklet Readers
+    const booklets = document.querySelectorAll('[data-booklet]');
+    booklets.forEach(booklet => {
+        const thumbs = Array.from(booklet.querySelectorAll('.booklet-thumb'));
+        const activeImg = booklet.querySelector('[data-booklet-img]');
+        const frame = booklet.querySelector('[data-booklet-frame]');
+        const titleEl = booklet.querySelector('[data-booklet-title]');
+        const counterEl = booklet.querySelector('[data-booklet-counter]');
+        const prevButtons = booklet.querySelectorAll('[data-booklet-prev]');
+        const nextButtons = booklet.querySelectorAll('[data-booklet-next]');
+        const stage = booklet.querySelector('.booklet-stage');
+
+        if (!thumbs.length || !activeImg || !frame) return;
+
+        let currentIndex = 0;
+
+        // Preload adjacent pages silently when near the reader
+        const preloadPage = (idx) => {
+            if (idx >= 0 && idx < thumbs.length) {
+                const img = new Image();
+                img.src = thumbs[idx].dataset.src;
+            }
+        };
+
+        const goToPage = (index) => {
+            if (index < 0 || index >= thumbs.length || index === currentIndex) return;
+            currentIndex = index;
+            const target = thumbs[currentIndex];
+            const isSpread = target.dataset.spread === 'true';
+
+            frame.classList.add('is-turning');
+            const nextSrc = target.dataset.src;
+
+            const applyPage = () => {
+                activeImg.alt = target.dataset.label || `Page ${currentIndex + 1}`;
+                frame.classList.toggle('is-spread', isSpread);
+                frame.classList.toggle('is-single', !isSpread);
+                frame.classList.remove('is-turning');
+            };
+
+            const loader = new Image();
+            loader.onload = () => {
+                activeImg.src = nextSrc;
+                applyPage();
+            };
+            loader.onerror = () => {
+                activeImg.src = nextSrc;
+                applyPage();
+            };
+            loader.src = nextSrc;
+
+            if (titleEl) titleEl.textContent = target.dataset.label || '';
+            if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${thumbs.length}`;
+
+            thumbs.forEach((btn, idx) => {
+                const active = idx === currentIndex;
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            const thumbsWrap = booklet.querySelector('.booklet-thumbs');
+            if (thumbsWrap && thumbsWrap.scrollWidth > thumbsWrap.clientWidth) {
+                const left = target.offsetLeft - (thumbsWrap.clientWidth - target.clientWidth) / 2;
+                thumbsWrap.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+            }
+
+            prevButtons.forEach(btn => { btn.disabled = currentIndex === 0; });
+            nextButtons.forEach(btn => { btn.disabled = currentIndex === thumbs.length - 1; });
+
+            preloadPage(currentIndex + 1);
+            preloadPage(currentIndex - 1);
+        };
+
+        thumbs.forEach((btn, idx) => {
+            btn.addEventListener('click', () => goToPage(idx));
+        });
+        prevButtons.forEach(btn => {
+            btn.addEventListener('click', () => goToPage(currentIndex - 1));
+        });
+        nextButtons.forEach(btn => {
+            btn.addEventListener('click', () => goToPage(currentIndex + 1));
+        });
+
+        if (stage) {
+            stage.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    goToPage(currentIndex + 1);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    goToPage(currentIndex - 1);
+                }
+            });
+
+            let touchStartX = null;
+            stage.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].clientX;
+            }, { passive: true });
+            stage.addEventListener('touchend', (e) => {
+                if (touchStartX === null) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                touchStartX = null;
+                if (Math.abs(dx) > 40) {
+                    if (dx < 0) goToPage(currentIndex + 1);
+                    else goToPage(currentIndex - 1);
+                }
+            }, { passive: true });
+        }
+
+        preloadPage(1);
+    });
+
     // Flipbook Sliders
     const flipbooks = document.querySelectorAll('.flipbook-container');
     flipbooks.forEach(container => {

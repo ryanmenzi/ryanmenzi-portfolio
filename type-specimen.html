@@ -88,23 +88,65 @@
 
       </div>
 
-      <div class="flipbook-container" style="margin-top: 4rem;">
-        <p class="flipbook-label">Flip through the spread booklet</p>
-        <div class="slider-wrapper">
-          <button class="slider-btn prev-btn" aria-label="Previous Slide">
-            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><polygon points="12,2 4,8 12,14" /></svg>
-          </button>
-          <div class="flipbook-scroll" id="typeSpecimenSlider">
-            <img src="assets/projects/type-specimen/spread-0.webp" alt="Spread 1" loading="lazy" decoding="async">
-            <img src="assets/projects/type-specimen/spread-1.webp" alt="Spread 2" loading="lazy" decoding="async">
-            <img src="assets/projects/type-specimen/spread-2.webp" alt="Spread 3" loading="lazy" decoding="async">
-            <img src="assets/projects/type-specimen/spread-3.webp" alt="Spread 4" loading="lazy" decoding="async">
-            <img src="assets/projects/type-specimen/spread-4.webp" alt="Spread 5" loading="lazy" decoding="async">
-            <img src="assets/projects/type-specimen/spread-5.webp" alt="Spread 6" loading="lazy" decoding="async">
-            <img src="assets/projects/type-specimen/spread-6.webp" alt="Spread 7" loading="lazy" decoding="async">
+      <div class="booklet-reader" style="margin-top: 4rem;" data-booklet>
+        <div class="booklet-header">
+          <div>
+            <p class="flipbook-label" style="margin-bottom: 0.25rem;">Spread Booklet</p>
+            <p class="booklet-hint">Click the left or right side of a page, use arrow keys, or pick a spread below.</p>
           </div>
-          <button class="slider-btn next-btn" aria-label="Next Slide">
-            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><polygon points="4,2 12,8 4,14" /></svg>
+          <div class="booklet-status" aria-live="polite">
+            <span class="booklet-page-name" data-booklet-title>Cover</span>
+            <span class="booklet-counter" data-booklet-counter>1 / 7</span>
+          </div>
+        </div>
+
+        <div class="booklet-stage" tabindex="0" aria-label="Type Specimen booklet viewer">
+          <button type="button" class="booklet-nav-btn booklet-nav-btn--prev" data-booklet-prev aria-label="Previous spread" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+
+          <div class="booklet-viewport" data-booklet-viewport>
+            <div class="booklet-page-frame is-single" data-booklet-frame>
+              <img src="assets/projects/type-specimen/spread-0.webp" alt="Front Cover" class="booklet-active-img" data-booklet-img decoding="async">
+              <div class="booklet-spine" aria-hidden="true"></div>
+              <button type="button" class="booklet-tap-zone booklet-tap-zone--prev" data-booklet-prev aria-label="Turn to previous spread" disabled></button>
+              <button type="button" class="booklet-tap-zone booklet-tap-zone--next" data-booklet-next aria-label="Turn to next spread"></button>
+            </div>
+          </div>
+
+          <button type="button" class="booklet-nav-btn booklet-nav-btn--next" data-booklet-next aria-label="Next spread">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <div class="booklet-thumbs" role="tablist" aria-label="Booklet pages">
+          <button type="button" class="booklet-thumb is-active" role="tab" aria-selected="true" data-src="assets/projects/type-specimen/spread-0.webp" data-label="Front Cover" data-spread="false">
+            <img src="assets/projects/type-specimen/spread-0.webp" alt="Front Cover thumbnail" decoding="async">
+            <span>Cover</span>
+          </button>
+          <button type="button" class="booklet-thumb" role="tab" aria-selected="false" data-src="assets/projects/type-specimen/spread-1.webp" data-label="Spread 1 — Contents" data-spread="true">
+            <img src="assets/projects/type-specimen/spread-1.webp" alt="Spread 1 thumbnail" decoding="async">
+            <span>01</span>
+          </button>
+          <button type="button" class="booklet-thumb" role="tab" aria-selected="false" data-src="assets/projects/type-specimen/spread-2.webp" data-label="Spread 2" data-spread="true">
+            <img src="assets/projects/type-specimen/spread-2.webp" alt="Spread 2 thumbnail" decoding="async">
+            <span>02</span>
+          </button>
+          <button type="button" class="booklet-thumb" role="tab" aria-selected="false" data-src="assets/projects/type-specimen/spread-3.webp" data-label="Spread 3" data-spread="true">
+            <img src="assets/projects/type-specimen/spread-3.webp" alt="Spread 3 thumbnail" decoding="async">
+            <span>03</span>
+          </button>
+          <button type="button" class="booklet-thumb" role="tab" aria-selected="false" data-src="assets/projects/type-specimen/spread-4.webp" data-label="Spread 4" data-spread="true">
+            <img src="assets/projects/type-specimen/spread-4.webp" alt="Spread 4 thumbnail" decoding="async">
+            <span>04</span>
+          </button>
+          <button type="button" class="booklet-thumb" role="tab" aria-selected="false" data-src="assets/projects/type-specimen/spread-5.webp" data-label="Spread 5" data-spread="true">
+            <img src="assets/projects/type-specimen/spread-5.webp" alt="Spread 5 thumbnail" decoding="async">
+            <span>05</span>
+          </button>
+          <button type="button" class="booklet-thumb" role="tab" aria-selected="false" data-src="assets/projects/type-specimen/spread-6.webp" data-label="Back Cover" data-spread="false">
+            <img src="assets/projects/type-specimen/spread-6.webp" alt="Back Cover thumbnail" decoding="async">
+            <span>Back</span>
           </button>
         </div>
       </div>
