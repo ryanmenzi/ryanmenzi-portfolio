@@ -136,77 +136,77 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Interactive Booklet Readers
+    // Interactive Booklet Readers (snap-swipe track + controls + lightbox)
     const booklets = document.querySelectorAll('[data-booklet]');
     booklets.forEach(booklet => {
+        const track = booklet.querySelector('[data-booklet-track]');
+        const slides = Array.from(booklet.querySelectorAll('.booklet-slide'));
         const thumbs = Array.from(booklet.querySelectorAll('.booklet-thumb'));
-        const activeImg = booklet.querySelector('[data-booklet-img]');
-        const frame = booklet.querySelector('[data-booklet-frame]');
+        const dots = Array.from(booklet.querySelectorAll('.booklet-dot'));
         const titleEl = booklet.querySelector('[data-booklet-title]');
         const counterEl = booklet.querySelector('[data-booklet-counter]');
         const prevButtons = booklet.querySelectorAll('[data-booklet-prev]');
         const nextButtons = booklet.querySelectorAll('[data-booklet-next]');
         const stage = booklet.querySelector('.booklet-stage');
+        const thumbsWrap = booklet.querySelector('.booklet-thumbs');
+        const expandBtn = booklet.querySelector('[data-booklet-expand]');
+        const lightbox = booklet.querySelector('[data-booklet-lightbox]');
+        const lightboxImg = booklet.querySelector('[data-booklet-lightbox-img]');
+        const lightboxTitle = booklet.querySelector('[data-booklet-lightbox-title]');
+        const closeBtn = booklet.querySelector('[data-booklet-close]');
 
-        if (!thumbs.length || !activeImg || !frame) return;
+        if (!track || !slides.length) return;
 
         let currentIndex = 0;
 
-        // Preload adjacent pages silently when near the reader
-        const preloadPage = (idx) => {
-            if (idx >= 0 && idx < thumbs.length) {
-                const img = new Image();
-                img.src = thumbs[idx].dataset.src;
-            }
-        };
-
-        const goToPage = (index) => {
-            if (index < 0 || index >= thumbs.length || index === currentIndex) return;
+        const updateUI = (index) => {
             currentIndex = index;
-            const target = thumbs[currentIndex];
-            const isSpread = target.dataset.spread === 'true';
-
-            frame.classList.add('is-turning');
-            const nextSrc = target.dataset.src;
-
-            const applyPage = () => {
-                activeImg.alt = target.dataset.label || `Page ${currentIndex + 1}`;
-                frame.classList.toggle('is-spread', isSpread);
-                frame.classList.toggle('is-single', !isSpread);
-                frame.classList.remove('is-turning');
-            };
-
-            const loader = new Image();
-            loader.onload = () => {
-                activeImg.src = nextSrc;
-                applyPage();
-            };
-            loader.onerror = () => {
-                activeImg.src = nextSrc;
-                applyPage();
-            };
-            loader.src = nextSrc;
-
-            if (titleEl) titleEl.textContent = target.dataset.label || '';
-            if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${thumbs.length}`;
+            const slide = slides[currentIndex];
+            const label = slide.dataset.label || `Page ${currentIndex + 1}`;
+            if (titleEl) titleEl.textContent = label;
+            if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
 
             thumbs.forEach((btn, idx) => {
                 const active = idx === currentIndex;
                 btn.classList.toggle('is-active', active);
                 btn.setAttribute('aria-selected', active ? 'true' : 'false');
             });
-            const thumbsWrap = booklet.querySelector('.booklet-thumbs');
-            if (thumbsWrap && thumbsWrap.scrollWidth > thumbsWrap.clientWidth) {
+
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('is-active', idx === currentIndex);
+            });
+
+            if (thumbsWrap && thumbsWrap.scrollWidth > thumbsWrap.clientWidth && thumbs[currentIndex]) {
+                const target = thumbs[currentIndex];
                 const left = target.offsetLeft - (thumbsWrap.clientWidth - target.clientWidth) / 2;
                 thumbsWrap.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
             }
 
             prevButtons.forEach(btn => { btn.disabled = currentIndex === 0; });
-            nextButtons.forEach(btn => { btn.disabled = currentIndex === thumbs.length - 1; });
-
-            preloadPage(currentIndex + 1);
-            preloadPage(currentIndex - 1);
+            nextButtons.forEach(btn => { btn.disabled = currentIndex === slides.length - 1; });
         };
+
+        const goToPage = (index) => {
+            if (index < 0 || index >= slides.length) return;
+            const targetLeft = slides[index].offsetLeft;
+            track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+            updateUI(index);
+        };
+
+        // Sync UI smoothly when user swipes natively on mobile
+        let scrollTimer = null;
+        track.addEventListener('scroll', () => {
+            if (scrollTimer) cancelAnimationFrame(scrollTimer);
+            scrollTimer = requestAnimationFrame(() => {
+                const w = track.clientWidth;
+                if (w <= 0) return;
+                const nearest = Math.round(track.scrollLeft / w);
+                const clamped = Math.max(0, Math.min(slides.length - 1, nearest));
+                if (clamped !== currentIndex) {
+                    updateUI(clamped);
+                }
+            });
+        }, { passive: true });
 
         thumbs.forEach((btn, idx) => {
             btn.addEventListener('click', () => goToPage(idx));
@@ -228,23 +228,45 @@ document.addEventListener('DOMContentLoaded', () => {
                     goToPage(currentIndex - 1);
                 }
             });
-
-            let touchStartX = null;
-            stage.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].clientX;
-            }, { passive: true });
-            stage.addEventListener('touchend', (e) => {
-                if (touchStartX === null) return;
-                const dx = e.changedTouches[0].clientX - touchStartX;
-                touchStartX = null;
-                if (Math.abs(dx) > 40) {
-                    if (dx < 0) goToPage(currentIndex + 1);
-                    else goToPage(currentIndex - 1);
-                }
-            }, { passive: true });
         }
 
-        preloadPage(1);
+        // Lightbox support
+        const openLightbox = () => {
+            if (!lightbox || !lightboxImg) return;
+            const activeImg = slides[currentIndex].querySelector('img');
+            if (!activeImg) return;
+            lightboxImg.src = activeImg.src;
+            lightboxImg.alt = activeImg.alt;
+            if (lightboxTitle) lightboxTitle.textContent = `${slides[currentIndex].dataset.label || ''} (${currentIndex + 1} / ${slides.length})`;
+            lightbox.hidden = false;
+            document.body.style.overflow = 'hidden';
+        };
+
+        const closeLightbox = () => {
+            if (!lightbox) return;
+            lightbox.hidden = true;
+            document.body.style.overflow = '';
+        };
+
+        if (expandBtn) expandBtn.addEventListener('click', openLightbox);
+        slides.forEach(s => {
+            const frame = s.querySelector('.booklet-page-frame');
+            if (frame) {
+                frame.style.cursor = 'zoom-in';
+                frame.addEventListener('click', openLightbox);
+            }
+        });
+        if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+        if (lightbox) {
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox || e.target.classList.contains('booklet-lightbox__body')) {
+                    closeLightbox();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+            });
+        }
     });
 
     // Flipbook Sliders
