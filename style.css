@@ -457,38 +457,51 @@
     background: transparent;
   }
 
+  .preview-hover-label {
+    display: none;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .project-card .project-image-wrapper::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.38);
+      background: rgba(0, 0, 0, 0.48);
       opacity: 0;
       transition: opacity 0.3s ease;
       z-index: 2;
       pointer-events: none;
     }
 
-    .project-card .project-image-wrapper::after {
-      content: "View Case Study";
+    .preview-hover-label {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, calc(-50% + 6px));
-      padding: 0.55rem 1.15rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.95);
-      color: #111111;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: #ffffff;
       font-family: var(--font-sans);
-      font-size: 0.8125rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: 0.015em;
       white-space: nowrap;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
       opacity: 0;
       z-index: 3;
       pointer-events: none;
       transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .preview-hover-label .arrow {
+      display: inline-block;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      font-variant-emoji: text;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 1;
+      transition: transform 0.3s ease;
     }
 
     .project-card:hover .project-image-wrapper::before,
@@ -496,10 +509,15 @@
       opacity: 1;
     }
 
-    .project-card:hover .project-image-wrapper::after,
-    .project-card:focus-visible .project-image-wrapper::after {
+    .project-card:hover .preview-hover-label,
+    .project-card:focus-visible .preview-hover-label {
       opacity: 1;
       transform: translate(-50%, -50%);
+    }
+
+    .project-card:hover .preview-hover-label .arrow,
+    .project-card:focus-visible .preview-hover-label .arrow {
+      transform: translate(3px, -3px);
     }
   }
 
